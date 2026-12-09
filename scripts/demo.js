@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright-core";
+import { openFixture } from "./fixture.js";
+
+const fixture = await openFixture();
+let browser;
+try {
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || "msedge",
+  });
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 950 },
+  });
+  await page.goto(fixture.url);
+  await page.getByText("Your board is clear").waitFor();
+  async function newItem(title, note, author, priority) {
+    await page.getByRole("button", { name: "New handoff" }).click();
+    await page.getByLabel("Title", { exact: true }).fill(title);
+    await page.getByLabel("Next step").fill(note);
+    await page.getByLabel("Reported by").fill(author);
+    await page.getByLabel("Priority").selectOption(priority);
+    await page.getByRole("button", { name: "Save handoff" }).click();
+    await page.getByRole("heading", { name: title }).waitFor();
+  }
+  await newItem(
+    "Verify the nightly backup",
+    "Check the restore report before the morning shift signs off.",
+    "Mira",
+    "Routine",
+  );
+  await page.getByRole("button", { name: "Claim", exact: true }).click();
+  await page.getByLabel("Your name").fill("Ravi");
+  await page.getByRole("button", { name: "Save handoff" }).click();
+  await page.getByRole("button", { name: "Resolve", exact: true }).click();
+  await page
+    .getByLabel("Resolution")
+    .fill("Restored a sample and verified the checksum.");
+  await page.getByRole("button", { name: "Save handoff" }).click();
+  await page
+    .getByText("Restored a sample and verified the checksum.")
+    .waitFor();
+  await newItem(
+    "Review delayed invoice jobs",
+    "Inspect the retry queue after the payment provider maintenance window.",
+    "Asha",
+    "Urgent",
+  );
+  await page.getByRole("button", { name: "Claim", exact: true }).click();
+  await page.getByLabel("Your name").fill("Dev");
+  await page.getByRole("button", { name: "Save handoff" }).click();
+  await page.getByText("Dev", { exact: true }).waitFor();
+  await newItem(
+    "Watch the warehouse sync",
+    "Confirm the next inventory import completes before releasing the daily report.",
+    "Lee",
+    "Routine",
+  );
+  await page.reload();
+  await page
+    .getByRole("heading", { name: "Watch the warehouse sync" })
+    .waitFor();
+  assert.equal(await page.locator("article").count(), 3);
+  await mkdir("docs", { recursive: true });
+  await page.screenshot({ path: "docs/board.png", fullPage: true });
+  await page.getByRole("button", { name: "Resolved", exact: true }).click();
+  assert.equal(await page.locator("article").count(), 1);
+  await page.setViewportSize({ width: 375, height: 800 });
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  console.log("Browser workflow passed. Screenshot saved to docs/board.png.");
+} finally {
+  try {
+    await browser?.close();
+  } finally {
+    await fixture.close();
+  }
+}
