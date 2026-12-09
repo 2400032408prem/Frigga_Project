@@ -96,7 +96,7 @@ function EntryForm({ item, onSave, onCancel }) {
   );
 }
 
-function Card({ item, editing, edit, save, cancel }) {
+function Card({ item, editing, editorOpen, edit, save, cancel }) {
   return (
     <article>
       <div className="pills">
@@ -126,7 +126,7 @@ function Card({ item, editing, edit, save, cancel }) {
           })}
         </span>
         {item.status !== "Resolved" && !editing && (
-          <button className="quiet" onClick={edit}>
+          <button className="quiet" disabled={editorOpen} onClick={edit}>
             {item.status === "Open" ? "Claim" : "Resolve"}{" "}
             <span aria-hidden="true">↗</span>
           </button>
@@ -255,11 +255,10 @@ function Board() {
               key={item._id}
               item={item}
               editing={editing === item._id}
+              editorOpen={editing !== null}
               edit={() => {
-                if (!editing) {
-                  setNotice("");
-                  setEditing(item._id);
-                }
+                setNotice("");
+                setEditing(item._id);
               }}
               save={save}
               cancel={() => setEditing(null)}

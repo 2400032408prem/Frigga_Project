@@ -30,6 +30,9 @@ try {
     "Routine",
   );
   await page.getByRole("button", { name: "Claim", exact: true }).click();
+  await page.getByLabel("Your name").fill("   ");
+  await page.getByRole("button", { name: "Save handoff" }).click();
+  await page.getByRole("alert").filter({ hasText: /owner/ }).waitFor();
   await page.getByLabel("Your name").fill("Ravi");
   await page.getByRole("button", { name: "Save handoff" }).click();
   await page.getByRole("button", { name: "Resolve", exact: true }).click();
