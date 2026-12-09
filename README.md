@@ -10,6 +10,16 @@ Relay is a shift-handoff board for a small operations team. An outgoing teammate
 2. On the new card, choose **Claim** and enter the incoming teammate’s name. The status counts update after the server saves the change.
 3. Choose **Resolve** and record the outcome. Filter the board to **Resolved** to review completed work. **Refresh** retrieves changes made in another browser.
 
+## Workflow screenshots
+
+| Create a handoff | Claim a handoff |
+| --- | --- |
+| ![Completed new handoff form with the next step, reporter and priority](docs/create-handoff.png) | ![Claim form showing the validation message after a blank owner was submitted](docs/claim-validation.png) |
+
+| Record the resolution | Review completed work on mobile |
+| --- | --- |
+| ![Claimed handoff with the backup verification result entered before saving](docs/resolve-handoff.png) | <img src="docs/resolved-mobile.png" width="260" alt="Mobile board filtered to Resolved after a refresh, showing the owner and saved outcome"> |
+
 ## Install and run
 
 Use Node.js 22.13 or newer, npm, and a running MongoDB instance. Run the commands from the repository root.
