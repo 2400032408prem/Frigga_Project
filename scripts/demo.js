@@ -49,16 +49,23 @@ try {
     "Asha",
     "Urgent",
   );
-  await page.getByRole("button", { name: "Claim", exact: true }).click();
-  await page.getByLabel("Your name").fill("Dev");
-  await page.getByRole("button", { name: "Save handoff" }).click();
-  await page.getByText("Dev", { exact: true }).waitFor();
   await newItem(
     "Watch the warehouse sync",
     "Confirm the next inventory import completes before releasing the daily report.",
     "Lee",
     "Routine",
   );
+  const invoice = page.locator("article").filter({ hasText: "Review delayed invoice jobs" });
+  const warehouse = page.locator("article").filter({ hasText: "Watch the warehouse sync" });
+  const otherClaim = warehouse.getByRole("button", { name: "Claim", exact: true });
+  await invoice.getByRole("button", { name: "Claim", exact: true }).click();
+  assert.ok(await otherClaim.isDisabled());
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  assert.ok(await otherClaim.isEnabled());
+  await invoice.getByRole("button", { name: "Claim", exact: true }).click();
+  await page.getByLabel("Your name").fill("Dev");
+  await page.getByRole("button", { name: "Save handoff" }).click();
+  await page.getByText("Dev", { exact: true }).waitFor();
   await page.reload();
   await page
     .getByRole("heading", { name: "Watch the warehouse sync" })

@@ -51,3 +51,13 @@ The API suite covers creation, listing, concurrent claims, resolution, persisted
 ## Scope and limitations
 
 Relay is a local assessment application. The HTTP server listens on loopback. Names are self-reported, and anyone with board access can resolve a claimed handoff. The board loads the full collection and uses manual refresh. Resolved records are retained for review. Public multi-user deployment would require authentication, authorization and pagination.
+
+## AI development experience
+
+Codex assisted with implementation and test authoring. During review, Frigga’s **Code0 VS Code extension** ran a repository-aware chat using the Codex CLI provider. The review covered three tasks in a single read-only request.
+
+| Development task | How Code0 helped | Independent verification and outcome |
+| --- | --- | --- |
+| Trace creation from the form to storage | Code0 followed `EntryForm` through the POST endpoint and identified the server-assigned Open state and returned ID. | The API test checked HTTP 201 and fetched the saved ID. The browser demo created handoffs through the form and reloaded the board to verify they were still visible. |
+| Review simultaneous claims | Code0 identified the status condition on the MongoDB update and the 409 response for a competing claimant. | The integration test sent two claims concurrently, checked for one 200 and one 409, and read MongoDB directly to confirm that the saved owner matched the winner. |
+| Find a missing UI regression test | Code0 pointed out that the browser suite did not check the other card's Claim button while an editor was open or after cancellation. | The browser demo now opens one of two handoffs, asserts that the other Claim button is disabled, cancels the edit and asserts that the button is enabled again. |
